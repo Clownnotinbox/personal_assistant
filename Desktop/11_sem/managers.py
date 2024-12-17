@@ -101,8 +101,8 @@ class TasksManager(BaseManager):
             return 1
         return max(task.id for task in self.tasks) + 1
 
-    def add_task(self, description, due_date, priority):
-        task = Task(generate_id(self.tasks), description, due_date, priority)
+    def add_task(self, title, description, due_date, priority):
+        task = Task(generate_id(self.tasks), title, description, due_date, priority)
         self.tasks.append(task)
         self._save()
 
@@ -114,9 +114,11 @@ class TasksManager(BaseManager):
                 return
         raise ValueError("Задача не найдена.")
 
-    def edit_task(self, task_id, new_description=None, new_due_date=None, new_priority=None):
+    def edit_task(self, task_id, new_title=None, new_description=None, new_due_date=None, new_priority=None):
         for task in self.tasks:
             if task.id == task_id:
+                if new_title:
+                    task.title = new_title
                 if new_description:
                     task.description = new_description
                 if new_due_date:
@@ -142,9 +144,9 @@ class TasksManager(BaseManager):
     def export_csv(self, csv_filename="data/tasks_export.csv"):
         with open(csv_filename, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
-            writer.writerow(["id", "description", "due_date", "priority", "completed"])
+            writer.writerow(["id", "title", "description", "due_date", "priority", "completed"])
             for task in self.tasks:
-                writer.writerow([task.id, task.description, task.due_date, task.priority, task.completed])
+                writer.writerow([task.id, task.title, task.description, task.due_date, task.priority, task.completed])
 
     def import_csv(self, csv_filename):
         if not os.path.exists(csv_filename):
@@ -154,13 +156,14 @@ class TasksManager(BaseManager):
             for row in reader:
                 try:
                     task_id = int(row.get("id", self.next_id))
+                    title = row["title"]
                     description = row["description"]
                     due_date = row["due_date"]
                     priority = row["priority"].capitalize()
                     completed = row.get("completed", "False").lower() == "true"
                     if any(t.id == task_id for t in self.tasks):
                         continue  # Пропустить, если ID уже существует
-                    task = Task(task_id, description, due_date, priority, completed)
+                    task = Task(task_id, title, description, due_date, priority, completed)
                     self.tasks.append(task)
                     self.next_id = max(self.next_id, task_id + 1)
                 except Exception as e:

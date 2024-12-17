@@ -1,7 +1,7 @@
 # models.py
 
-from datetime import datetime
 import re
+from datetime import datetime
 
 class Note:
     def __init__(self, id: int, title: str, content: str, created_at=None, updated_at=None):
@@ -31,13 +31,14 @@ class Note:
         )
 
 class Task:
-    def __init__(self, id: int, description: str, due_date: str, priority: str, completed=False):
+    def __init__(self, id: int, title: str, description: str, due_date: str, priority: str, completed=False):
         # Проверка формата даты (ДД-ММ-ГГГГ)
         if not re.match(r"\d{2}-\d{2}-\d{4}", due_date):
             raise ValueError("Неверный формат даты, используйте ДД-ММ-ГГГГ")
         if priority not in ["Высокий", "Средний", "Низкий"]:
             raise ValueError("Приоритет должен быть 'Высокий', 'Средний' или 'Низкий'")
         self.id = id
+        self.title = title
         self.description = description
         self.due_date = due_date
         self.priority = priority
@@ -49,6 +50,7 @@ class Task:
     def to_dict(self):
         return {
             "id": self.id,
+            "title": self.title,
             "description": self.description,
             "due_date": self.due_date,
             "priority": self.priority,
@@ -59,6 +61,7 @@ class Task:
     def from_dict(data: dict):
         return Task(
             id=data["id"],
+            title=data["title"],
             description=data["description"],
             due_date=data["due_date"],
             priority=data["priority"],

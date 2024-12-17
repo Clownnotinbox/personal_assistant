@@ -89,15 +89,23 @@ def notes_menu(manager):
                 print("Заметок нет.")
             else:
                 for note in notes:
-                    print(f"ID: {note.id}, Title: {note.title}, Created At: {note.created_at}")
+                    print(f"ID: {note.id}, Title: {note.title}, Created At: {note.created_at}, Updated At: {note.updated_at}")
         elif choice == '5':
             filename = input("Введите название CSV файла для импорта: ").strip()
-            manager.import_csv(filename)
-            print("Импорт завершён.")
+            try:
+                manager.import_csv(filename)
+                print("Импорт завершён.")
+            except FileNotFoundError as fnf:
+                print(f"Ошибка: {fnf}")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '6':
             filename = input("Введите название CSV файла для экспорта: ").strip()
-            manager.export_csv(filename)
-            print("Экспорт завершён.")
+            try:
+                manager.export_csv(filename)
+                print("Экспорт завершён.")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '7':
             break
         else:
@@ -119,13 +127,16 @@ def tasks_menu(manager):
 
         if choice == '1':
             try:
+                title = input("Введите название задачи: ").strip()
+                if not title:
+                    raise ValueError("Название задачи не может быть пустым.")
                 description = input("Введите описание задачи: ").strip()
                 if not description:
                     raise ValueError("Описание задачи не может быть пустым.")
                 due_date = input("Введите срок выполнения (ДД-ММ-ГГГГ): ").strip()
                 priority = input("Введите приоритет (Высокий, Средний, Низкий): ").strip().capitalize()
-                manager.add_task(description, due_date, priority)
-                print("Задача добавлена.")
+                manager.add_task(title, description, due_date, priority)
+                print("Задача успешно добавлена!")
             except ValueError as ve:
                 print(f"Ошибка: {ve}")
             except Exception as e:
@@ -142,10 +153,11 @@ def tasks_menu(manager):
         elif choice == '3':
             try:
                 task_id = int(input("Введите ID задачи для редактирования: "))
+                new_title = input("Введите новое название (оставьте пустым для сохранения текущего): ").strip()
                 new_description = input("Введите новое описание (оставьте пустым для сохранения текущего): ").strip()
                 new_due_date = input("Введите новый срок выполнения (ДД-ММ-ГГГГ) (оставьте пустым для сохранения текущего): ").strip()
                 new_priority = input("Введите новый приоритет (Высокий, Средний, Низкий) (оставьте пустым для сохранения текущего): ").strip().capitalize()
-                manager.edit_task(task_id, new_description or None, new_due_date or None, new_priority or None)
+                manager.edit_task(task_id, new_title or None, new_description or None, new_due_date or None, new_priority or None)
                 print("Задача обновлена.")
             except ValueError:
                 print("Некорректный ввод. ID должно быть числом.")
@@ -167,15 +179,23 @@ def tasks_menu(manager):
             else:
                 for task in tasks:
                     status = "Выполнена" if task.completed else "Не выполнена"
-                    print(f"ID: {task.id}, Description: {task.description}, Due Date: {task.due_date}, Priority: {task.priority}, Status: {status}")
+                    print(f"ID: {task.id}, Название: {task.title}, Описание: {task.description}, Срок: {task.due_date}, Приоритет: {task.priority}, Статус: {status}")
         elif choice == '6':
             filename = input("Введите название CSV файла для импорта: ").strip()
-            manager.import_csv(filename)
-            print("Импорт завершён.")
+            try:
+                manager.import_csv(filename)
+                print("Импорт завершён.")
+            except FileNotFoundError as fnf:
+                print(f"Ошибка: {fnf}")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '7':
             filename = input("Введите название CSV файла для экспорта: ").strip()
-            manager.export_csv(filename)
-            print("Экспорт завершён.")
+            try:
+                manager.export_csv(filename)
+                print("Экспорт завершён.")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '8':
             break
         else:
@@ -246,12 +266,20 @@ def contacts_menu(manager):
                     print(f"ID: {contact.id}, Name: {contact.name}, Phone: {contact.phone}, Email: {contact.email}")
         elif choice == '6':
             filename = input("Введите название CSV файла для импорта: ").strip()
-            manager.import_csv(filename)
-            print("Импорт завершён.")
+            try:
+                manager.import_csv(filename)
+                print("Импорт завершён.")
+            except FileNotFoundError as fnf:
+                print(f"Ошибка: {fnf}")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '7':
             filename = input("Введите название CSV файла для экспорта: ").strip()
-            manager.export_csv(filename)
-            print("Экспорт завершён.")
+            try:
+                manager.export_csv(filename)
+                print("Экспорт завершён.")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '8':
             break
         else:
@@ -309,15 +337,26 @@ def finance_menu(manager):
             except Exception as e:
                 print(f"Ошибка: {e}")
         elif choice == '4':
-            manager.generate_report()
+            try:
+                manager.generate_report()
+            except Exception as e:
+                print(f"Ошибка при генерации отчёта: {e}")
         elif choice == '5':
             filename = input("Введите название CSV файла для импорта: ").strip()
-            manager.import_csv(filename)
-            print("Импорт завершён.")
+            try:
+                manager.import_csv(filename)
+                print("Импорт завершён.")
+            except FileNotFoundError as fnf:
+                print(f"Ошибка: {fnf}")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '6':
             filename = input("Введите название CSV файла для экспорта: ").strip()
-            manager.export_csv(filename)
-            print("Экспорт завершён.")
+            try:
+                manager.export_csv(filename)
+                print("Экспорт завершён.")
+            except Exception as e:
+                print(f"Ошибка: {e}")
         elif choice == '7':
             break
         else:
